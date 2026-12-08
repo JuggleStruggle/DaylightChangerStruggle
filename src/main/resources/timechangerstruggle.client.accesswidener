@@ -1,17 +1,11 @@
 accessWidener	v1	named
 
 ## Cycling Button Widget
-extendable method net/minecraft/client/gui/widget/CyclingButtonWidget <init> (IIIILnet/minecraft/text/Text;Lnet/minecraft/text/Text;ILjava/lang/Object;Ljava/util/function/Supplier;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$Values;Ljava/util/function/Function;Ljava/util/function/Function;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$UpdateCallback;Lnet/minecraft/client/option/SimpleOption$TooltipFactory;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$LabelType;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$IconGetter;)V
-extendable method net/minecraft/client/gui/widget/CyclingButtonWidget refreshTooltip ()V
-#extendable class net/minecraft/client/gui/components/CycleButton$ValueListSupplier
-#extendable method net/minecraft/client/gui/components/CycleButton <init> (IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;ILjava/lang/Object;Ljava/util/function/Supplier;Lnet/minecraft/client/gui/components/CycleButton$ValueListSupplier;Ljava/util/function/Function;Ljava/util/function/Function;Lnet/minecraft/client/gui/components/CycleButton$OnValueChange;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/gui/components/CycleButton$DisplayState;Lnet/minecraft/client/gui/components/CycleButton$SpriteSupplier;)V
-#extendable method net/minecraft/client/gui/components/CycleButton updateTooltip ()V
+extendable method net/minecraft/client/gui/widget/CyclingButtonWidget <init> (IIIILnet/minecraft/text/Text;ILjava/lang/Object;Ljava/util/function/Supplier;Lnet/minecraft/client/gui/widget/AbstractCyclingButtonWidget$Values;Ljava/util/function/Function;Ljava/util/function/Function;Lnet/minecraft/client/gui/widget/AbstractCyclingButtonWidget$UpdateCallback;Lnet/minecraft/client/option/SimpleOption$TooltipFactory;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$LabelType;Lnet/minecraft/client/gui/widget/CyclingButtonWidget$ButtonTextureGetter;)V
 
 ## Entry List Widget
 extendable method net/minecraft/client/gui/widget/EntryListWidget getYOfFirstEntry ()I
 extendable method net/minecraft/client/gui/widget/EntryListWidget recalculateAllChildrenPositions ()V
-#extendable method net/minecraft/client/gui/components/AbstractSelectionList getFirstEntryY ()I
-#extendable method net/minecraft/client/gui/components/AbstractSelectionList repositionEntries ()V
 
 ## Shader and Rendering
 # > ColoredQuad: Make its static method publicly accessible in order to avoid needlessly copying

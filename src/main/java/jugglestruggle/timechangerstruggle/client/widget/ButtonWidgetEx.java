@@ -106,8 +106,8 @@ public class ButtonWidgetEx extends ButtonWidget
 	}
 	
 	@Override
-	public void drawIcon(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		this.renderer.renderButton(ctx, mouseX, mouseY, delta);
+	public void drawIcon(DrawContext ctx) {
+		this.renderer.renderButton(ctx, ctx.getMouseX(), ctx.getMouseY(), ctx.getDynamicDeltaTicks());
 	}
 	
 	@Override

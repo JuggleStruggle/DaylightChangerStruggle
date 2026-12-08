@@ -5,16 +5,16 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.font.TextRenderer.GlyphDrawable;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.render.state.ColoredQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
 import net.minecraft.client.gui.render.state.TextGuiElementRenderState;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.text.OrderedText;
@@ -49,7 +49,7 @@ public final class RenderUtils
 	// Based from the Vanilla's Colored Quad that doesn't allow the ability to color all edges individually.
 	public record ColoredBordersGradientGuiElementRenderState
 	(
-		RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
+		GuiLayer pipeline, TextureSetup textureSetup, Matrix3x2f pose,
 		int x1, int y1, int x2, int y2, int z, int tlCol, int trCol, int blCol, int brCol,
 		@Nullable ScreenRect scissorArea, @Nullable ScreenRect bounds
 	)
@@ -60,7 +60,7 @@ public final class RenderUtils
 			int tlCol, int trCol, int blCol, int brCol, @Nullable ScreenRect scissorArea
 		)
 		{
-			this(RenderPipelines.GUI, TextureSetup.empty(), pose, x1, y1, x2, y2, z, tlCol, trCol, blCol, brCol, 
+			this(GuiLayer.DEFAULT, TextureSetup.empty(), pose, x1, y1, x2, y2, z, tlCol, trCol, blCol, brCol, 
 				scissorArea, ColoredQuadGuiElementRenderState.createBounds(x1, y1, x2, y2, pose, scissorArea));
 		}
 		

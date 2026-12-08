@@ -10,8 +10,9 @@
         "render.GameRendererAccessor",
         "render.SkyRenderingMixin",
         "render.LightmapTextureManagerMixin",
-        "widget.CyclingButtonWidgetAccessor",
         "widget.CyclingButtonWidgetBuilderAccessor",
+        "widget.AbstractCyclingButtonWidgetAccessor",
+        "widget.AbstractCyclingButtonWidgetBuilderAccessor",
         "widget.TextFieldWidgetAccessor",
         "world.ClientWorldMixin",
         "world.ClientWorldAccessor"

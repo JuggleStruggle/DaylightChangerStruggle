@@ -1,6 +1,7 @@
 package jugglestruggle.timechangerstruggle.client.widget;
 
-import jugglestruggle.timechangerstruggle.mixin.client.widget.CyclingButtonWidgetAccessor;
+import jugglestruggle.timechangerstruggle.mixin.client.widget.AbstractCyclingButtonWidgetAccessor;
+import jugglestruggle.timechangerstruggle.mixin.client.widget.AbstractCyclingButtonWidgetBuilderAccessor;
 import jugglestruggle.timechangerstruggle.mixin.client.widget.CyclingButtonWidgetBuilderAccessor;
 import jugglestruggle.timechangerstruggle.util.SimpleCharacterVisitor;
 
@@ -17,7 +18,6 @@ import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.input.AbstractInput;
 import net.minecraft.client.input.MouseInput;
 import net.minecraft.client.option.SimpleOption.TooltipFactory;
-import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -36,12 +36,12 @@ implements SelfWidgetRendererInheritor<CyclingButtonWidgetEx<T>>, WidgetOrderedT
 	private List<OrderedText> cachedTooltipText;
 	private BiConsumer<CyclingButtonWidgetEx<T>, NarrationMessageBuilder> narrationBuilder;
 	
-	protected CyclingButtonWidgetEx(int width, int height, Text message, Text optionText, 
+	protected CyclingButtonWidgetEx(int width, int height, Text optionText, 
 		int index, T value, Supplier<T> valueSupplier, Values<T> values, 
 		Function<T, Text> valueToText, Function<CyclingButtonWidget<T>, MutableText> narrationFactory, 
 		UpdateCallback<T> callback, TooltipFactoryEx<T> tooltipFactory, CyclingButtonWidget.LabelType displayState)
 	{
-		super(0, 0, width, height, message, optionText, index, value, valueSupplier, values, valueToText, 
+		super(0, 0, width, height, optionText, index, value, valueSupplier, values, valueToText, 
 			narrationFactory, callback, null, displayState, null);
 		
 		this.renderer = new SelfWidgetRender<>(this, null);
@@ -71,14 +71,14 @@ implements SelfWidgetRendererInheritor<CyclingButtonWidgetEx<T>>, WidgetOrderedT
 		return this.renderer;
 	}
 	@Override
-	public void drawIcon(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		this.renderer.renderButton(ctx, mouseX, mouseY, delta);
+	public void drawIcon(DrawContext ctx) {
+		this.renderer.renderButton(ctx, ctx.getMouseX(), ctx.getMouseY(), ctx.getDynamicDeltaTicks());
 	}
 
 	// Introduced in v0.0.5: Allow right-clicking to reverse the cycle aside from shift key
 	@Override @SuppressWarnings("rawtypes")
 	public void onPress(AbstractInput input) {
-		((CyclingButtonWidgetAccessor)this).dcs_cycle(CyclingButtonWidgetEx.shallCyclePrevious(input) ? -1 : 1);
+		((AbstractCyclingButtonWidgetAccessor)this).dcs_cycle(CyclingButtonWidgetEx.shallCyclePrevious(input) ? -1 : 1);
 	}
 	
 	// Introduced in v0.0.5: Allows right-click to be a valid button
@@ -135,11 +135,8 @@ implements SelfWidgetRendererInheritor<CyclingButtonWidgetEx<T>>, WidgetOrderedT
 		
 		if (this.active)
 		{
-			@SuppressWarnings("unchecked")
-			CyclingButtonWidgetAccessor<T> bwa = (CyclingButtonWidgetAccessor<T>)this;
-			
 			builder.put(NarrationPart.USAGE, Text.translatable("narration.button.usage." + 
-				(this.isFocused() ? "focused" : "hovered"), bwa.dcs_composeText(bwa.dcs_getValue(1))));
+				(this.isFocused() ? "focused" : "hovered"), this.composeText(this.getValue(1))));
 			WidgetOrderedTooltip.narrateTooltip(builder, this.cachedTooltipText, skipTooltipLines);
 		}
 	}
@@ -235,22 +232,19 @@ implements SelfWidgetRendererInheritor<CyclingButtonWidgetEx<T>>, WidgetOrderedT
 		public CyclingButtonWidgetEx<V> build(int width, int height, Text optionText) {
 			return this.build(width, height, optionText, (b, v) -> {});
 		}
+		@SuppressWarnings("unchecked")
 		public CyclingButtonWidgetEx<V> build(int width, int height, Text optionText, UpdateCallback<V> callback)
 		{
-			@SuppressWarnings("unchecked")
-			final CyclingButtonWidgetBuilderAccessor<V> accessor = (CyclingButtonWidgetBuilderAccessor<V>)this;
+			final CyclingButtonWidgetBuilderAccessor<V> cAccessor = (CyclingButtonWidgetBuilderAccessor<V>)this;
+			final AbstractCyclingButtonWidgetBuilderAccessor<V> aAccessor = (AbstractCyclingButtonWidgetBuilderAccessor<V>)this;
 			
-			List<V> defaults = accessor.getValues().getDefaults();
+			List<V> defaults = aAccessor.getValues().getDefaults();
+			V startingValue = aAccessor.getValueSupplier().get();
 			
-			V startingValue = accessor.getValueSupplier().get();
-			Text messageText = accessor.getValueToText().apply(startingValue);
-			
-			if (accessor.getDisplayState() != LabelType.VALUE)
-				messageText = ScreenTexts.composeGenericOptionText(optionText, messageText);
-			
-			return new CyclingButtonWidgetEx<>(width, height, messageText, optionText, 
-				defaults.indexOf(startingValue), startingValue, accessor.getValueSupplier(), accessor.getValues(), accessor.getValueToText(), 
-				accessor.getNarrationMessageFactory(), callback, this.tooltipFactoryEx, accessor.getDisplayState());
+			return new CyclingButtonWidgetEx<>(width, height, optionText,
+				defaults.indexOf(startingValue), startingValue, aAccessor.getValueSupplier(), 
+				aAccessor.getValues(), aAccessor.getValueToText(), cAccessor.getNarrationMessageFactory(), 
+				callback, this.tooltipFactoryEx, cAccessor.getDisplayState());
 		}
 	}
 	

@@ -39,6 +39,7 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.AbstractCyclingButtonWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
@@ -362,13 +363,14 @@ public class TimeChangerScreen extends Screen
 				pw.setX(xR + 152); pw.setY(y2);
 				
 				pw = (ClickableWidget)elements.get(5); // Settings
-				pw.visible = false; pw.active = false;
+				pw.setVisible(false); pw.active = false;
 				
 				final int quickOptionElementsSize = elements.size() - 6;
 				final boolean anyQuickOptionElements = quickOptionElementsSize > 0;
 				
 				pw = (ClickableWidget)elements.get(2); // Smooth-Butter Daylight Cycle
-				pw.visible = pw.active = !anyQuickOptionElements;
+				pw.active = !anyQuickOptionElements;
+				pw.setVisible(pw.active);
 				pw.setX(xR); pw.setY(y); 
 				
 				if (anyQuickOptionElements)
@@ -561,7 +563,7 @@ public class TimeChangerScreen extends Screen
 				{
 					// Cycle List Switch
 					CyclingButtonWidgetEx<Boolean> cb = (CyclingButtonWidgetEx<Boolean>)elements.get(1);
-					cb.active = cb.visible = hasTwoLists;
+					cb.active = hasTwoLists; cb.setVisible(cb.active);
 					
 					if (hasTwoLists)
 					{
@@ -579,7 +581,7 @@ public class TimeChangerScreen extends Screen
 				
 					// Dual List Switch
 					cb = (CyclingButtonWidgetEx<Boolean>)elements.get(2);
-					cb.active = cb.visible = canRenderTwoLists;
+					cb.active = canRenderTwoLists; cb.setVisible(cb.active);
 					
 					if (canRenderTwoLists) 
 					{
@@ -657,7 +659,7 @@ public class TimeChangerScreen extends Screen
 	}
 	
 	@Override
-	public void render(DrawContext ctx, int mouseX, int mouseY, float delta)
+	public void render(DrawContext ctx)
 	{
 		if (this.currentMenu == Menu.MAIN_MENU && this.client.world != null)
 		{
@@ -673,7 +675,10 @@ public class TimeChangerScreen extends Screen
 		}
 			
 		// Renders the elements
-		super.render(ctx, mouseX, mouseY, delta);
+		super.render(ctx);
+		
+		int mouseX = ctx.getMouseX(); 
+		int mouseY = ctx.getMouseY(); 
 		
 		// Renders anything in front of the elements, this also includes the tooltips
 		TimeChangerScreen.renderTooltips(ctx, this, this, mouseX, mouseY, 0, 0);
@@ -704,10 +709,10 @@ public class TimeChangerScreen extends Screen
 		}
 	}
 	@Override // 1.21.5 port change: avoid rendering the background unless the player's not in a world
-	public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) 
+	public void renderBackground(DrawContext ctx) 
 	{
 		if (this.client.world == null)
-			super.renderBackground(context, mouseX, mouseY, deltaTicks);
+			super.renderBackground(ctx);
 	}
 	
 	@Override
@@ -862,15 +867,15 @@ public class TimeChangerScreen extends Screen
 	//
 	// Main Menu Methods
 	//
-	private void toggleWorldTime(CyclingButtonWidget<Boolean> b, boolean newValue) 
+	private void toggleWorldTime(AbstractCyclingButtonWidget<Boolean> b, boolean newValue) 
 	{
 		TimeChangerStruggleClient.worldTime = newValue; this.menuDirty = true;
 		TimeChangerStruggleClient.updateWorldDaylightCycle(true);
 	}
-	private void toggleDateVsTicks(CyclingButtonWidget<Boolean> b, boolean newValue) {
+	private void toggleDateVsTicks(AbstractCyclingButtonWidget<Boolean> b, boolean newValue) {
 		TimeChangerStruggleClient.dateOverTicks = newValue; this.menuDirty = true;
 	}
-	private void toggleSmoothButterDaylightCycle(CyclingButtonWidget<Boolean> b, boolean newValue) 
+	private void toggleSmoothButterDaylightCycle(AbstractCyclingButtonWidget<Boolean> b, boolean newValue) 
 	{
 		TimeChangerStruggleClient.smoothButterCycle = newValue; this.menuDirty = true;
 		
@@ -1173,7 +1178,7 @@ public class TimeChangerScreen extends Screen
 		this.menuDirty = true;
 	}
 	
-	private void toggleCycleMenuListVisibility(CyclingButtonWidget<Boolean> b, boolean newValue) 
+	private void toggleCycleMenuListVisibility(AbstractCyclingButtonWidget<Boolean> b, boolean newValue) 
 	{
 		// Ensure that the properties list exists
 		if (b.active && this.switchDaylightCycleMenu_propertiesListExists.getAsBoolean())
@@ -1199,9 +1204,9 @@ public class TimeChangerScreen extends Screen
 			}
 		}
 	}
-	private void toggleCycleMenuDualList(CyclingButtonWidget<Boolean> b, boolean useDualList) 
+	private void toggleCycleMenuDualList(AbstractCyclingButtonWidget<Boolean> b, boolean useDualList) 
 	{
-		if (b.visible)
+		if (b.isVisible())
 		{
 			final boolean propertiesListEmpty = this.switchDaylightCycleMenu_onlyPropertiesList == null;
 			
@@ -1224,7 +1229,7 @@ public class TimeChangerScreen extends Screen
 			}
 		}
 	}
-	private void toggleCyclePropertyListAutoApply(CyclingButtonWidget<Boolean> b, boolean shouldAutoApply) 
+	private void toggleCyclePropertyListAutoApply(AbstractCyclingButtonWidget<Boolean> b, boolean shouldAutoApply) 
 	{
 		TimeChangerStruggleClient.applyOnPropertyListValueUpdate = shouldAutoApply;
 		
@@ -1786,7 +1791,7 @@ public class TimeChangerScreen extends Screen
 		}
 		
 		@Override
-		public void render(DrawContext ctx, int mouseX, int mouseY, boolean hovered, float deltaTicks)
+		public void render(DrawContext ctx, boolean hovered)
 		{
 			int x = this.getX();
 			int y = this.getY();
@@ -1821,8 +1826,8 @@ public class TimeChangerScreen extends Screen
 			TimeChangerScreen.renderText(ctx, textRenderer, this.name, x + 4, y + 2, maxRenderTextWidth, false, colorTextName);
 			TimeChangerScreen.renderText(ctx, textRenderer, this.description, x + 4, y + textRenderer.fontHeight + 2, maxRenderTextWidth, false, colorTextDesc);
 			
-			this.options.render(ctx, mouseX, mouseY, deltaTicks);
-			this.createAndUse.render(ctx, mouseX, mouseY, deltaTicks);
+			this.options.render(ctx);
+			this.createAndUse.render(ctx);
 		}
 		
 		private void setSelectedIfTimeChangerMatches() {
@@ -1971,13 +1976,13 @@ public class TimeChangerScreen extends Screen
 		public List<? extends Selectable> selectableChildren() 
 		{
 			if (this.isSection)
-				return this.sectionShowButton.visible ? ImmutableList.of(this.sectionShowButton) : ImmutableList.of();
+				return this.sectionShowButton.isVisible() ? ImmutableList.of(this.sectionShowButton) : ImmutableList.of();
 			else
 				return this.properties;
 		}
 
 		@Override
-		public void render(DrawContext ctx, int mouseX, int mouseY, boolean hovered, float deltaTicks)
+		public void render(DrawContext ctx, boolean hovered)
 		{
 			int x = this.getX();
 			int y = this.getY();
@@ -2010,8 +2015,7 @@ public class TimeChangerScreen extends Screen
 			ctx.fillGradient(x, y, x + entryWidth, y + entryHeight, colorStart, colorEnd);
 			
 			int maxRenderTextWidth = entryWidth - 30;
-			
-			final TextRenderer textRenderer = this.parent.parent.textRenderer;
+			TextRenderer textRenderer = this.parent.parent.textRenderer;
 			
 			if (this.isSection)
 			{
@@ -2024,11 +2028,11 @@ public class TimeChangerScreen extends Screen
 					maxRenderTextWidth, false, colorTextName
 				);
 				
-				this.sectionShowButton.render(ctx, mouseX, mouseY, deltaTicks);
+				this.sectionShowButton.render(ctx);
 			}
 			else
 			{
-				this.properties.forEach(elem -> elem.render(ctx, mouseX, mouseY, deltaTicks));
+				this.properties.forEach(elem -> elem.render(ctx));
 			}
 		}
 		
@@ -2062,7 +2066,7 @@ public class TimeChangerScreen extends Screen
 		//
 		// Section-Exclusive Methods
 		//
-		private void onShowHidePropertiesButtonUpdate(CyclingButtonWidget<Boolean> widget, Boolean shown)
+		private void onShowHidePropertiesButtonUpdate(AbstractCyclingButtonWidget<Boolean> widget, Boolean shown)
 		{
 			this.parent.updateChildren();
 			
@@ -2117,13 +2121,6 @@ public class TimeChangerScreen extends Screen
 			return this.getY();
 		}
 		
-		public boolean isVisible() {
-			return this.visible;
-		}
-		public void setVisible(boolean visible) {
-			this.visible = visible;
-		}
-		
 		@Override
 		public boolean isMouseOver(double mouseX, double mouseY) {
 			return this.visible ? super.isMouseOver(mouseX, mouseY) : false;
@@ -2156,23 +2153,28 @@ public class TimeChangerScreen extends Screen
 		}
 		
 		@Override
-		protected void drawMenuListBackground(DrawContext ctx) 
-		{
-			if (this.getMaxScrollY() <= 0)
-				ctx.fillGradient(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0xAA334400, 0x55002233);
+		protected void drawMenuListBackground(DrawContext ctx) {
+			// v0.0.5+26.4 port change: This is now drawing in front of the menu items but this
+			// is not desired; instead the gradient draw was moved to drawHeaderAndFooterSeparators 
+			// since it's the first draw call in EntryListWidget's renderWidget.
 		}
 
 		@Override
 		protected void drawHeaderAndFooterSeparators(DrawContext ctx) 
 		{
-			if (this.title == null)
-				return;
+			// v0.0.5+26.4 port change: Title being null will not cancel the rest of the method's block 
+			// call anymore to accommodate for the gradient fill for the background.
+			if (this.title != null)
+			{
+				final TextRenderer textRenderer = this.parent.getTextRenderer();
+				int y = this.getY() - textRenderer.fontHeight - 6;
+				
+				ctx.fillGradient(this.getX(), y, this.getRight(), y + textRenderer.fontHeight + 4, 0xAA000000, 0x77000000);
+				TimeChangerScreen.renderText(ctx, textRenderer, this.title, this.getX(), y + 1, this.width, true, -1);
+			}
 			
-			final TextRenderer textRenderer = this.parent.getTextRenderer();
-			int y = this.getY() - textRenderer.fontHeight - 6;
-			
-			ctx.fillGradient(this.getX(), y, this.getRight(), y + textRenderer.fontHeight + 4, 0xAA000000, 0x77000000);
-			TimeChangerScreen.renderText(ctx, textRenderer, this.title, this.getX(), y + 1, this.width, true, -1);
+			if (this.getMaxScrollY() <= 0)
+				ctx.fillGradient(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0xAA334400, 0x55002233);
 		}
 		
 		public void renderTooltipsFromMouse(DrawContext ctx, int mouseX, int mouseY)

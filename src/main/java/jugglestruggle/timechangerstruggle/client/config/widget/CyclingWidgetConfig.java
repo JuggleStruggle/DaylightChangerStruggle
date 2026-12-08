@@ -6,6 +6,7 @@ import jugglestruggle.timechangerstruggle.client.widget.SelfWidgetRendererInheri
 import jugglestruggle.timechangerstruggle.config.property.BaseProperty;
 import jugglestruggle.timechangerstruggle.config.property.BooleanValue;
 import jugglestruggle.timechangerstruggle.config.property.EnumValue;
+import jugglestruggle.timechangerstruggle.mixin.client.widget.AbstractCyclingButtonWidgetBuilderAccessor;
 import jugglestruggle.timechangerstruggle.mixin.client.widget.CyclingButtonWidgetBuilderAccessor;
 
 import java.util.List;
@@ -13,8 +14,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.AbstractCyclingButtonWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -41,12 +42,12 @@ implements WidgetConfigInterface<B, T>, SelfWidgetRendererInheritor<CyclingWidge
 	 */
 	private final UpdateCallback<T> externalCallback;
 	
-	protected CyclingWidgetConfig(B property, int width, int height, Text message, Text optionText, 
+	protected CyclingWidgetConfig(B property, int width, int height, Text optionText, 
 		int index, T value, Supplier<T> valueSupplier, Values<T> values, Function<T, Text> valueToText,
 		Function<CyclingButtonWidget<T>, MutableText> narrationFactory, UpdateCallback<T> externalCallback, 
 		CyclingButtonWidgetEx.TooltipFactoryEx<T> tooltipFactory, CyclingButtonWidget.LabelType displayState)
 	{
-		super(0, 0, width, height, message, optionText, index, value, valueSupplier, values, valueToText, 
+		super(0, 0, width, height, optionText, index, value, valueSupplier, values, valueToText, 
 			narrationFactory, new SetPropertyValueCallback<B, T>(), null, displayState, null);
 		
 		this.property = property;
@@ -70,6 +71,15 @@ implements WidgetConfigInterface<B, T>, SelfWidgetRendererInheritor<CyclingWidge
 	@Override
 	public List<OrderedText> getOrderedTooltip() {
 		return this.cachedTooltipText;
+	}
+
+	@Override
+	public SelfWidgetRender<CyclingWidgetConfig<B, T>> getWidgetRenderer() {
+		return this.renderer;
+	}
+	@Override
+	public void drawIcon(DrawContext ctx) {
+		this.renderer.renderButton(ctx, ctx.getMouseX(), ctx.getMouseY(), ctx.getDynamicDeltaTicks());
 	}
 	
 	@Override
@@ -128,24 +138,6 @@ implements WidgetConfigInterface<B, T>, SelfWidgetRendererInheritor<CyclingWidge
 	}
 	
 	
-	
-	
-	
-	
-	@Override
-	public SelfWidgetRender<CyclingWidgetConfig<B, T>> getWidgetRenderer() {
-		return this.renderer;
-	}
-	@Override
-	public void drawIcon(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		this.renderer.renderButton(ctx, mouseX, mouseY, delta);
-	}
-	
-	
-	
-	
-	
-	
 	public static WidgetConfigBuilderBoolean booleanCycle(BooleanValue property, Text trueText, Text falseText)
 	{
 		Function<Boolean, Text> valueToText;
@@ -189,7 +181,7 @@ implements WidgetConfigInterface<B, T>, SelfWidgetRendererInheritor<CyclingWidge
 		protected SetPropertyValueCallback() { }
 		
 		@Override @SuppressWarnings("unchecked")
-		public void onValueChange(CyclingButtonWidget<T> button, T value) {
+		public void onValueChange(AbstractCyclingButtonWidget<T> button, T value) {
 			((CyclingWidgetConfig<B, T>)button).onValueChanged(value);
 		}
 	}
@@ -204,23 +196,19 @@ implements WidgetConfigInterface<B, T>, SelfWidgetRendererInheritor<CyclingWidge
 		public CyclingWidgetConfig<B, V> build(int width, int height, Text optionText) {
 			return this.build(width, height, optionText, (b, v) -> {});
 		}
+		@SuppressWarnings("unchecked")
 		public CyclingWidgetConfig<B, V> build(int width, int height, Text optionText, UpdateCallback<V> callback)
 		{
-			@SuppressWarnings("unchecked")
-			final CyclingButtonWidgetBuilderAccessor<V> accessor = 
-			(CyclingButtonWidgetBuilderAccessor<V>)this;
+			final CyclingButtonWidgetBuilderAccessor<V> cAccessor = (CyclingButtonWidgetBuilderAccessor<V>)this;
+			final AbstractCyclingButtonWidgetBuilderAccessor<V> aAccessor = (AbstractCyclingButtonWidgetBuilderAccessor<V>)this;
 			
-			List<V> defaults = accessor.getValues().getDefaults();
+			List<V> defaults = aAccessor.getValues().getDefaults();
+			V startingValue = aAccessor.getValueSupplier().get();
 			
-			V startingValue = accessor.getValueSupplier().get();
-			Text messageText = accessor.getValueToText().apply(startingValue);
-			
-			if (accessor.getDisplayState() != LabelType.VALUE)
-				messageText = ScreenTexts.composeGenericOptionText(optionText, messageText);
-			
-			return new CyclingWidgetConfig<>(this.propertyRepresented, width, height, messageText, optionText, 
-				defaults.indexOf(startingValue), startingValue, accessor.getValueSupplier(), accessor.getValues(), accessor.getValueToText(), 
-				accessor.getNarrationMessageFactory(), callback, this.tooltipFactoryEx, accessor.getDisplayState());
+			return new CyclingWidgetConfig<>(this.propertyRepresented, width, height, optionText, 
+				defaults.indexOf(startingValue), startingValue, aAccessor.getValueSupplier(), 
+				aAccessor.getValues(), aAccessor.getValueToText(), cAccessor.getNarrationMessageFactory(), 
+				callback, this.tooltipFactoryEx, cAccessor.getDisplayState());
 		}
 	}
 	public static class WidgetConfigBuilderBoolean extends WidgetConfigBuilder<BooleanValue, Boolean>

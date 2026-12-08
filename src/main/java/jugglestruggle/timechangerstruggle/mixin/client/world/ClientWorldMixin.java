@@ -20,8 +20,8 @@ import net.minecraft.world.World;
 @Mixin(ClientWorld.class)
 public abstract class ClientWorldMixin extends World
 {
-    protected ClientWorldMixin() {
-		super(null, null, null, null, false, false, 0, 0);
+    private ClientWorldMixin() {
+		super(null, null, null, null, true, 0);
     }
     
     /**
